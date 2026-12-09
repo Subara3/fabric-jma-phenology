@@ -1,0 +1,6 @@
+# 気象庁のデータは置かない（ノートブック00が気象庁のホームページから取ってくる）
+local_lakehouse/
+*.zip
+run_log.txt
+__pycache__/
+*.pyc
