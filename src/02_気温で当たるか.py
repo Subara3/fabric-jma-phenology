@@ -15,6 +15,7 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 try:
     import mlflow
     mlflow.set_experiment("phenology_temperature")
+    mlflow.autolog(disable=True)  # Fabricは学習を自動で記録するので止める。種目ごとに1回だけ、自分で記録する
 except Exception as e:  # 手元でmlflowが無いときは記録しない
     mlflow = None
     print("mlflowが無いので、実験には記録しません")
