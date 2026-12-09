@@ -1,13 +1,14 @@
 # セットアップ：ワークスペース jma_phenology とレイクハウス jma_lh を作り、このリポジトリのノートブック00〜04を取り込む。
 # 使い方：Fabricのどこかのノートブック（Python）のセルで、次の1行を実行する
 #   import requests; exec(requests.get("https://raw.githubusercontent.com/Subara3/fabric-jma-phenology/main/tools/setup_in_fabric.py").text)
-# 容量は、このノートブックがあるワークスペースと同じものを使う。RUN=True にすると、取り込んだあと00〜04を順に動かす
+# 容量は、このノートブックがあるワークスペースと同じものを使う。取り込んだあと00〜04を順に動かす（RUN=False で動かさない、ONLY=["03"] でその番号だけ）
 import requests, json, time, base64, urllib.parse
 API = "https://api.fabric.microsoft.com/v1"
 REPO = "https://raw.githubusercontent.com/Subara3/fabric-jma-phenology/main/notebooks/"
 NAMES = ["00_データを取ってくる", "01_縦長の表にする", "02_気温で当たるか", "03_記録の変わり方", "04_レポート用の集計"]
 WS_NAME, LH_NAME = globals().get("WS_NAME", "jma_phenology"), "jma_lh"
 RUN = globals().get("RUN", True)
+ONLY = globals().get("ONLY", None)  # 例 ["03", "04"]：その番号だけ動かす
 H = {"Authorization": "Bearer " + notebookutils.credentials.getToken("pbi"), "Content-Type": "application/json"}
 
 
@@ -63,7 +64,7 @@ for n in NAMES:
     print("ノートブック", n)
 
 if RUN:
-    for n in NAMES:
+    for n in [x for x in NAMES if not ONLY or x[:2] in ONLY]:
         t = time.time()
         r = requests.post(f"{API}/workspaces/{WS}/items/{ids[n]}/jobs/instances?jobType=RunNotebook", headers=H)
         if r.status_code != 202:
