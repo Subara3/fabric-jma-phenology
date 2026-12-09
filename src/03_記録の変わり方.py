@@ -50,7 +50,7 @@ stations = load_table("stations")
 sp_animal = set(sp[sp.kind == "動物"].item)
 a = p[p.item.isin(sp_animal)].merge(active, on=["station", "year"])
 def per(lo, hi):
-    return a[a.year.between(lo, hi)].groupby("station").apply(lambda g: g.groupby("year").item.nunique().mean(), include_groups=False)
+    return a[a.year.between(lo, hi)].groupby(["station", "year"]).item.nunique().groupby("station").mean()
 st = pd.DataFrame({"animal_items_1988_92": per(1988, 1992), "animal_items_2016_20": per(2016, 2020)}).reset_index()
 st = st.merge(stations[["station", "station_name", "lat", "lon"]], on="station", how="left")
 save_table(st.round(2), "station_animals")
